@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Petualangan Warisan Budaya Indonesia</title>
+  <meta name="description" content="Media pembelajaran digital interaktif berbasis game petualangan untuk siswa SD — mengenal warisan budaya Indonesia." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#1e95e8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Warisan Budaya" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- TOP HUD (ditampilkan selain di halaman pembuka) -->
+    <header id="hud" class="hud hidden" aria-label="Navigasi Utama">
+      <div class="hud-left">
+        <button id="btn-hud-home" class="hud-btn hud-btn-home" title="Kembali ke Beranda" aria-label="Beranda">
+          <img src="assets/images/ui/home-icon.png" alt="Home" />
+          <span class="hud-label">Home</span>
+        </button>
+        <div id="hud-student" class="hud-student" title="Identitas Petualang">
+          <span class="hud-avatar">👧</span>
+          <div class="hud-student-text">
+            <span id="hud-name">Petualang</span>
+            <span id="hud-class">Kelas V SD</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-progress-wrap" class="hud-progress-wrap">
+          <span id="hud-progress-label" class="hud-progress-label">Progres: 0/5</span>
+          <div class="hud-progress-bar">
+            <div id="hud-progress-fill" class="hud-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-hud-map" class="hud-btn hud-btn-map" title="Kembali ke Peta" aria-label="Peta">
+          <span>🗺️</span>
+          <span class="hud-label">Peta</span>
+        </button>
+        <button id="btn-hud-music" class="hud-btn hud-btn-music" title="Musik Nusantara ON/OFF" aria-label="Musik">
+          <span id="music-icon" class="icon-wrap" aria-hidden="true">♪</span>
+          <span id="music-text" class="hud-label">Musik ON</span>
+        </button>
+        <button id="btn-hud-audio" class="hud-btn hud-btn-audio" title="Pengaturan Suara, Musik & Volume" aria-label="Pengaturan Audio">
+          <span>🎚️</span>
+          <span class="hud-label">Audio</span>
+        </button>
+        <button id="btn-hud-full" class="hud-btn hud-btn-full" title="Layar Penuh" aria-label="Layar Penuh">
+          <span>⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- POPOVER PENGATURAN AUDIO (Musik, Volume, Efek Suara, Sapaan Guru) -->
+    <div id="audio-popover" class="audio-popover hidden" role="dialog" aria-label="Pengaturan Audio">
+      <div class="audio-pop-header">
+        <strong>🎧 Pengaturan Audio</strong>
+        <button type="button" id="btn-close-audio" class="audio-pop-close" aria-label="Tutup">✕</button>
+      </div>
+      <div class="audio-pop-row">
+        <span>♪ Musik Nusantara</span>
+        <button type="button" id="pop-toggle-music" class="audio-switch on">ON</button>
+      </div>
+      <div class="audio-pop-row audio-pop-col">
+        <div class="audio-vol-label">
+          <span>🔊 Volume Musik</span>
+          <strong id="pop-vol-value">45%</strong>
+        </div>
+        <input type="range" id="pop-vol-slider" class="audio-slider" min="0" max="100" value="45" aria-label="Volume Musik" />
+      </div>
+      <div class="audio-pop-row">
+        <span>✨ Efek Suara Kuis</span>
+        <button type="button" id="pop-toggle-sfx" class="audio-switch on">ON</button>
+      </div>
+      <div class="audio-pop-divider"></div>
+      <div class="audio-pop-col">
+        <span class="audio-sub-title">👩‍🏫 Guru: Ibu Devi Dwi Lestari</span>
+        <div class="narration-btn-group">
+          <button type="button" id="pop-voice-play" class="voice-mini-btn btn-v-play">▶ Putar</button>
+          <button type="button" id="pop-voice-stop" class="voice-mini-btn btn-v-stop">■ Stop</button>
+          <button type="button" id="pop-voice-replay" class="voice-mini-btn btn-v-replay">↻ Ulang</button>
+        </div>
+        <small id="pop-voice-status" class="voice-status">Siap diputar</small>
+      </div>
+    </div>
+
+    <!-- MAIN STAGE -->
+    <main id="stage" class="stage">
+
+      <!-- ============ 1. HALAMAN PEMBUKA (COVER) ============ -->
+      <section id="screen-cover" class="screen screen-cover active" data-bg="assets/images/bg/penutup.jpg">
+        <div class="cover-bg" aria-hidden="true"></div>
+
+        <!-- Lapisan Suasana Alam Hidup (awan, burung, kupu-kupu — ringan & tidak mengganggu teks) -->
+        <div class="cover-ambient" aria-hidden="true">
+          <div class="amb-cloud amb-cloud-1"></div>
+          <div class="amb-cloud amb-cloud-2"></div>
+          <div class="amb-cloud amb-cloud-3"></div>
+          <svg class="amb-bird amb-bird-1" viewBox="0 0 60 28"><path d="M2 18 Q16 2 30 16 Q44 2 58 18" fill="none" stroke="#2c3e50" stroke-width="3.2" stroke-linecap="round"/></svg>
+          <svg class="amb-bird amb-bird-2" viewBox="0 0 60 28"><path d="M2 18 Q16 2 30 16 Q44 2 58 18" fill="none" stroke="#34495e" stroke-width="2.8" stroke-linecap="round"/></svg>
+          <span class="amb-butterfly amb-bf-1">🦋</span>
+          <span class="amb-butterfly amb-bf-2">🦋</span>
+        </div>
+
+        <div class="cover-wrapper">
+          <!-- Bar Kontrol Audio Sapaan Guru & Musik Nusantara -->
+          <div class="cover-topbar">
+            <div class="cover-audio-card" aria-label="Kontrol Suara Sapaan Guru">
+              <span class="cover-audio-title">👩‍🏫 Guru: Ibu Devi Dwi Lestari</span>
+              <button id="btn-voice-play" class="voice-pill btn-v-play" type="button" title="Putar sapaan guru">▶ Putar</button>
+              <button id="btn-voice-stop" class="voice-pill btn-v-stop" type="button" title="Hentikan sapaan guru">■ Berhenti</button>
+              <button id="btn-voice-replay" class="voice-pill btn-v-replay" type="button" title="Putar ulang sapaan guru">↻ Ulang</button>
+            </div>
+            <div class="cover-audio-card cover-music-card" aria-label="Kontrol Musik Nusantara">
+              <button id="btn-cover-music" class="btn-music-pill" type="button" title="Musik Nusantara ON/OFF" aria-label="Musik">
+                <span id="cover-music-icon" class="icon-wrap">♪</span>
+                <span id="cover-music-label" class="cover-music-label">Musik ON</span>
+              </button>
+              <label class="cover-vol-wrap" title="Atur Volume Musik">
+                <span class="sr-only">Volume Musik</span>
+                <input id="cover-vol-slider" class="audio-slider cover-slider" type="range" min="0" max="100" value="45" aria-label="Volume Musik" />
+              </label>
+              <button id="btn-cover-sfx" class="voice-pill btn-v-sfx on" type="button" title="Efek Suara ON/OFF">✨ SFX ON</button>
+            </div>
+          </div>
+
+          <div class="cover-voice-status-wrap">
+            <span id="cover-voice-status" class="cover-voice-badge hidden"></span>
+          </div>
+
+          <!-- Area Utama Hero (Judul Utuh + Karakter + Kartu Identitas Siswa) -->
+          <div class="cover-hero">
+            <div class="cover-char-col">
+              <div class="cover-char-ground-wrap">
+                <img class="cover-hero-char" src="assets/images/char/girl-wave.png" alt="Pemandu Petualangan Warisan Budaya" />
+                <div class="cover-char-shadow" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="cover-main-col">
+              <div class="cover-title-board">
+                <span class="cover-title-ribbon">🧭 Petualangan Warisan Budaya Indonesia</span>
+                <h1 class="cover-title-main">
+                  <span class="title-line-top">MISI JELAJAH</span>
+                  <span class="title-line-bottom">NUSANTARA</span>
+                </h1>
+                <span class="cover-grade-pill">Kelas V SD</span>
+              </div>
+
+              <div class="cover-id-card" aria-label="Formulir Identitas Siswa">
+                <div class="id-card-header">
+                  <h2>Halo, Anak-Anak! 👋</h2>
+                  <p class="teacher-greeting-text">
+                    Halo, anak-anak! Selamat datang di <b>Petualangan Warisan Budaya Indonesia</b> bersama
+                    <strong class="teacher-name-highlight">Ibu Guru Devi Dwi Lestari</strong>.
+                    Masukkan nama lengkap dan kelasmu, lalu yuk mulai petualangannya!
+                  </p>
+                </div>
+
+                <div class="id-form-grid">
+                  <div class="id-field">
+                    <label for="input-nama">
+                      <span class="field-icon" aria-hidden="true">👤</span>
+                      Nama Lengkap
+                    </label>
+                    <input
+                      id="input-nama"
+                      class="cover-input"
+                      type="text"
+                      placeholder="Contoh: Budi Santoso"
+                      maxlength="40"
+                      autocomplete="name"
+                    />
+                  </div>
+
+                  <div class="id-field">
+                    <label for="input-kelas">
+                      <span class="field-icon" aria-hidden="true">🎓</span>
+                      Kelas
+                    </label>
+                    <input
+                      id="input-kelas"
+                      class="cover-input"
+                      type="text"
+                      placeholder="Contoh: 5A"
+                      maxlength="20"
+                    />
+                  </div>
+                </div>
+
+                <div id="cover-error" class="cover-error hidden" role="alert">
+                  Yuk isi nama lengkap dan kelasmu dulu ya, Petualang! 😊
+                </div>
+
+                <button id="btn-mulai" class="cover-btn-mulai" type="button">
+                  <span class="rocket-ic" aria-hidden="true">🚀</span>
+                  <span>MULAI PETUALANGAN</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cover-bottombar">
+            <div class="cover-bottom-actions">
+              <button id="btn-continue-save" class="cover-continue hidden" type="button">
+                ▶ Lanjutkan Petualangan
+              </button>
+              <button id="btn-reset-save" class="cover-reset hidden" type="button">
+                🔄 Mulai Ulang dari Awal
+              </button>
+            </div>
+            <p class="mobile-landscape-tip">💡 Putar HP mendatar saat membuka peta agar semakin luas & seru!</p>
+          </div>
+        </div>
+
+        <!-- Jalur Jalanan Ramping Tempat Anak SD Laki-Laki & Perempuan Berjalan -->
+        <div class="sd-parade-strip" aria-hidden="true">
+          <div class="cover-walking-road">
+            <span class="road-dash"></span>
+          </div>
+          <span class="amb-flower amb-fl-1">🌺</span>
+          <span class="amb-flower amb-fl-2">🌼</span>
+          <span class="amb-flower amb-fl-3">🌸</span>
+          <span class="amb-flower amb-fl-4">🌻</span>
+
+          <!-- Kedua anak SD berjalan & berpindah posisi secara alami, utuh dari kepala sampai kaki -->
+          <div class="sd-walkers-track">
+            <!-- Siswa SD Laki-Laki (Seragam Merah-Putih) -->
+            <div class="walker-unit">
+              <svg class="sd-kid sd-boy" viewBox="0 0 90 120" width="66" height="88">
+                <g class="kid-bob">
+                  <!-- Tas ransel biru -->
+                  <rect x="19" y="52" width="16" height="27" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+                  <!-- Kaki belakang (pivot di pinggul) -->
+                  <g class="walk-leg-b">
+                    <rect x="44" y="84" width="10" height="23" rx="4.5" fill="#f7c8a2" stroke="#d9a17a" stroke-width="1"/>
+                    <rect x="43" y="99" width="12" height="7" rx="2" fill="#f8fafc"/>
+                    <ellipse cx="52" cy="109" rx="9.5" ry="5" fill="#1f2937"/>
+                  </g>
+                  <!-- Kaki depan (pivot di pinggul) -->
+                  <g class="walk-leg-a">
+                    <rect x="33" y="84" width="10" height="23" rx="4.5" fill="#f7c8a2" stroke="#d9a17a" stroke-width="1"/>
+                    <rect x="32" y="99" width="12" height="7" rx="2" fill="#f8fafc"/>
+                    <ellipse cx="41" cy="109" rx="9.5" ry="5" fill="#1f2937"/>
+                  </g>
+                  <!-- Celana merah SD -->
+                  <rect x="30" y="74" width="28" height="15" rx="5" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+                  <!-- Lengan belakang -->
+                  <g class="walk-arm-b">
+                    <rect x="52" y="52" width="9" height="23" rx="4.5" fill="#f7c8a2"/>
+                    <circle cx="56.5" cy="75" r="4.2" fill="#f7c8a2"/>
+                  </g>
+                  <!-- Baju putih + dasi merah -->
+                  <rect x="29" y="48" width="30" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                  <polygon points="44,50 40,56 44,70 48,56" fill="#dc2626"/>
+                  <!-- Lengan depan -->
+                  <g class="walk-arm-a">
+                    <rect x="26" y="52" width="9" height="23" rx="4.5" fill="#f7c8a2"/>
+                    <circle cx="30.5" cy="75" r="4.2" fill="#f7c8a2"/>
+                  </g>
+                  <!-- Kepala & wajah ceria -->
+                  <g class="kid-head">
+                    <circle cx="44" cy="30" r="19" fill="#fad2b4" stroke="#d9a17a" stroke-width="1.5"/>
+                    <path d="M25 27 Q28 9 46 10 Q62 11 63 27 Q54 18 43 20 Q32 20 25 27 Z" fill="#2c1810"/>
+                    <path d="M26 22 Q44 6 62 22 Z" fill="#dc2626"/>
+                    <rect x="44" y="18" width="24" height="5" rx="2.5" fill="#b91c1c"/>
+                    <circle cx="40" cy="31" r="2.6" fill="#1e1b18"/>
+                    <circle cx="51" cy="31" r="2.6" fill="#1e1b18"/>
+                    <circle cx="35" cy="36" r="2.8" fill="#fca5a5" opacity="0.65"/>
+                    <circle cx="55" cy="36" r="2.8" fill="#fca5a5" opacity="0.65"/>
+                    <path d="M40 38 Q46 44 51 38" fill="none" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>
+                  </g>
+                </g>
+              </svg>
+              <span class="foot-shadow"></span>
+            </div>
+
+            <!-- Siswa SD Perempuan (Seragam Merah-Putih + Pita Merah) -->
+            <div class="walker-unit walker-unit-delay">
+              <svg class="sd-kid sd-girl" viewBox="0 0 90 120" width="66" height="88">
+                <g class="kid-bob kid-bob-delay">
+                  <!-- Rambut belakang -->
+                  <path d="M24 28 Q16 50 24 64 L64 64 Q72 50 64 28 Z" fill="#3b2014"/>
+                  <!-- Tas ransel pink -->
+                  <rect x="19" y="53" width="15" height="25" rx="6" fill="#ec4899" stroke="#9d174d" stroke-width="2"/>
+                  <!-- Kaki belakang -->
+                  <g class="walk-leg-a">
+                    <rect x="45" y="84" width="9" height="23" rx="4.2" fill="#fad2b4" stroke="#e0aa84" stroke-width="1"/>
+                    <rect x="44" y="99" width="11" height="7" rx="2" fill="#f8fafc"/>
+                    <ellipse cx="53" cy="109" rx="9" ry="4.8" fill="#1f2937"/>
+                  </g>
+                  <!-- Kaki depan -->
+                  <g class="walk-leg-b">
+                    <rect x="34" y="84" width="9" height="23" rx="4.2" fill="#fad2b4" stroke="#e0aa84" stroke-width="1"/>
+                    <rect x="33" y="99" width="11" height="7" rx="2" fill="#f8fafc"/>
+                    <ellipse cx="42" cy="109" rx="9" ry="4.8" fill="#1f2937"/>
+                  </g>
+                  <!-- Rok merah SD -->
+                  <polygon points="29,72 59,72 65,91 23,91" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+                  <!-- Lengan belakang -->
+                  <g class="walk-arm-a">
+                    <rect x="52" y="52" width="8.5" height="22" rx="4.2" fill="#fad2b4"/>
+                    <circle cx="56.2" cy="74" r="4" fill="#fad2b4"/>
+                  </g>
+                  <!-- Baju putih + dasi merah -->
+                  <rect x="30" y="48" width="28" height="27" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                  <polygon points="44,50 40,56 44,68 48,56" fill="#dc2626"/>
+                  <!-- Lengan depan -->
+                  <g class="walk-arm-b">
+                    <rect x="27" y="52" width="8.5" height="22" rx="4.2" fill="#fad2b4"/>
+                    <circle cx="31.2" cy="74" r="4" fill="#fad2b4"/>
+                  </g>
+                  <!-- Kepala & wajah ceria -->
+                  <g class="kid-head kid-head-delay">
+                    <circle cx="44" cy="30" r="18.5" fill="#fde0c8" stroke="#e0aa84" stroke-width="1.5"/>
+                    <path d="M25 29 Q27 9 44 10 Q61 9 63 29 Q54 19 44 21 Q34 19 25 29 Z" fill="#3b2014"/>
+                    <polygon points="36,12 26,8 28,18" fill="#ef4444"/>
+                    <polygon points="36,12 46,8 44,18" fill="#ef4444"/>
+                    <circle cx="36" cy="13" r="3" fill="#b91c1c"/>
+                    <circle cx="40" cy="31" r="2.7" fill="#1e1b18"/>
+                    <circle cx="51" cy="31" r="2.7" fill="#1e1b18"/>
+                    <circle cx="34" cy="36" r="3" fill="#fda4af" opacity="0.72"/>
+                    <circle cx="55" cy="36" r="3" fill="#fda4af" opacity="0.72"/>
+                    <path d="M40 38 Q46 44 51 38" fill="none" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>
+                  </g>
+                </g>
+              </svg>
+              <span class="foot-shadow foot-shadow-delay"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 2. PETUNJUK PENGGUNAAN ============ -->
+      <section id="screen-petunjuk" class="screen" data-bg="assets/images/bg/petunjuk.jpg">
+        <div class="scene-bg" style="background-image:url('assets/images/bg/petunjuk.jpg')"></div>
+        <div class="scene-content wood-layout">
+          <img class="guide-char guide-char-left" src="assets/images/char/girl-wave.png" alt="Pemandu Petualang" />
+          <div class="wood-panel">
+            <div class="wood-panel-header">
+              <h1>Petunjuk Penggunaan</h1>
+            </div>
+            <ol id="petunjuk-list" class="step-list"></ol>
+            <div class="panel-actions">
+              <button class="game-btn btn-secondary" data-nav="cover">⬅ Kembali</button>
+              <button class="game-btn btn-primary" data-nav="tujuan">Lanjut ➡</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. TUJUAN PEMBELAJARAN ============ -->
+      <section id="screen-tujuan" class="screen" data-bg="assets/images/bg/tujuan.jpg">
+        <div class="scene-bg" style="background-image:url('assets/images/bg/tujuan.jpg')"></div>
+        <div class="scene-content wood-layout">
+          <img class="guide-char guide-char-left" src="assets/images/char/girl-point.png" alt="Pemandu Petualang" />
+          <div class="wood-panel wood-panel-teal">
+            <div class="wood-panel-header">
+              <h1>Tujuan Pembelajaran</h1>
+            </div>
+            <p class="panel-lead">Setelah menyelesaikan petualangan ini, kamu diharapkan mampu:</p>
+            <ul id="tujuan-list" class="goal-list"></ul>
+            <div class="panel-actions">
+              <button class="game-btn btn-secondary" data-nav="petunjuk">⬅ Kembali</button>
+              <button class="game-btn btn-primary btn-pulse" data-nav="map-materi">🗺️ Jelajahi Peta!</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4. PETA PETUALANGAN MATERI ============ -->
+      <section id="screen-map-materi" class="screen screen-map">
+        <div class="map-viewport" id="map-materi-viewport">
+          <div class="map-world" id="map-materi-world">
+            <img class="map-bg-img" src="assets/images/bg/map-materi.jpg" alt="Peta Petualangan Warisan Budaya Indonesia" />
+
+            <!-- Lapisan Animasi Lingkungan Peta (Awan, Burung, Ombak, Kilau Air, Ikan, Perahu, Kupu-kupu, Daun) -->
+            <div class="map-ambient" aria-hidden="true">
+              <!-- Awan langit -->
+              <div class="m-cloud m-cloud-1"></div>
+              <div class="m-cloud m-cloud-2"></div>
+              <!-- Burung terbang -->
+              <svg class="m-bird m-bird-1" viewBox="0 0 60 28"><path d="M2 18 Q16 2 30 16 Q44 2 58 18" fill="none" stroke="#1e3a5f" stroke-width="3.2" stroke-linecap="round"/></svg>
+              <svg class="m-bird m-bird-2" viewBox="0 0 60 28"><path d="M2 18 Q16 2 30 16 Q44 2 58 18" fill="none" stroke="#1e3a5f" stroke-width="2.8" stroke-linecap="round"/></svg>
+              <!-- Ombak laut bergerak -->
+              <span class="m-wave m-wave-1"></span>
+              <span class="m-wave m-wave-2"></span>
+              <span class="m-wave m-wave-3"></span>
+              <span class="m-wave m-wave-4"></span>
+              <!-- Kilauan cahaya matahari di laut -->
+              <span class="m-glint m-glint-1">✦</span>
+              <span class="m-glint m-glint-2">✦</span>
+              <span class="m-glint m-glint-3">✦</span>
+              <span class="m-glint m-glint-4">✦</span>
+              <span class="m-glint m-glint-5">✦</span>
+              <!-- Ikan-ikan kecil berenang di laut terbuka -->
+              <svg class="m-fish m-fish-1" viewBox="0 0 42 22"><path d="M8 11 Q18 2 32 11 Q18 20 8 11 Z" fill="#ff9f43"/><polygon points="2,4 10,11 2,18" fill="#ff6b35"/><circle cx="25" cy="9.5" r="1.8" fill="#1e293b"/></svg>
+              <svg class="m-fish m-fish-2" viewBox="0 0 42 22"><path d="M8 11 Q18 2 32 11 Q18 20 8 11 Z" fill="#ffd93d"/><polygon points="2,4 10,11 2,18" fill="#f59e0b"/><circle cx="25" cy="9.5" r="1.8" fill="#1e293b"/></svg>
+              <svg class="m-fish m-fish-3" viewBox="0 0 42 22"><path d="M8 11 Q18 2 32 11 Q18 20 8 11 Z" fill="#ff7eb6"/><polygon points="2,4 10,11 2,18" fill="#e11d48"/><circle cx="25" cy="9.5" r="1.8" fill="#1e293b"/></svg>
+              <!-- Perahu kecil berlayar perlahan di cakrawala -->
+              <svg class="m-boat m-boat-1" viewBox="0 0 56 44"><path d="M6 28 Q28 38 50 28 L44 38 Q28 42 12 38 Z" fill="#8d4c1c" stroke="#5c2f0c" stroke-width="1.5"/><rect x="26" y="8" width="3" height="22" fill="#5c2f0c"/><polygon points="29,9 46,24 29,24" fill="#fff8e1"/><polygon points="26,12 13,24 26,24" fill="#ffe082"/></svg>
+              <!-- Kupu-kupu di sekitar bunga & pulau -->
+              <span class="m-butterfly m-bf-1">🦋</span>
+              <span class="m-butterfly m-bf-2">🦋</span>
+              <!-- Dedaunan sudut bergoyang tertiup angin -->
+              <span class="m-leaf m-leaf-1">🌿</span>
+              <span class="m-leaf m-leaf-2">🌴</span>
+            </div>
+
+            <div class="map-title-badge">
+              <span>PETA PETUALANGAN</span>
+              <small id="materi-map-hint">Klik pos yang menyala untuk memulai perjalanan! ⛵</small>
+            </div>
+            <svg class="map-path-svg" id="map-materi-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+            <div class="map-trail-layer" id="map-materi-trails"></div>
+            <div class="map-nodes-layer" id="map-materi-nodes"></div>
+            <div class="map-character" id="map-materi-char" aria-label="Karakter Petualang">
+              <img src="assets/images/char/girl-boat.png" alt="Petualang di perahu" />
+              <div class="char-shadow"></div>
+            </div>
+          </div>
+        </div>
+        <p class="mobile-map-swipe-hint">👈 Geser peta ke kiri/kanan untuk melihat semua pos 👉</p>
+        <div class="map-bottom-bar">
+          <div id="map-materi-status" class="map-status-pill">⛵ Siap berangkat ke Pos 1!</div>
+          <div class="map-bottom-actions">
+            <button class="game-btn game-btn-sm btn-secondary" data-nav="tujuan">⬅ Tujuan</button>
+            <button id="btn-goto-kuis-quick" class="game-btn game-btn-sm btn-gold hidden" data-nav="transisi-kuis">🏆 Menuju Peta Kuis</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 5. POS 1: MENGENAL WARISAN BUDAYA ============ -->
+      <section id="screen-pos1" class="screen">
+        <div class="scene-bg" style="background-image:url('assets/images/bg/pos1.jpg')"></div>
+        <div class="scene-content pos-layout">
+          <div class="pos-header-ribbon">
+            <span class="pos-badge">POS 1</span>
+            <h1>Mengenal Warisan Budaya</h1>
+          </div>
+          <div class="pos-card pos-card-split">
+            <div class="pos-visual">
+              <div class="photo-frame">
+                <img src="assets/images/materi/candi-borobudur.png" alt="Candi Borobudur" />
+              </div>
+              <p class="photo-caption">Candi bersejarah peninggalan nenek moyang</p>
+            </div>
+            <div class="pos-body">
+              <h2 class="pos-subtitle">Apa Itu Warisan Budaya?</h2>
+              <div id="pos1-paragraphs" class="pos-paragraphs"></div>
+              <div id="pos1-examples" class="mini-example-grid"></div>
+            </div>
+          </div>
+          <div class="guide-bubble-bar">
+            <img src="assets/images/char/girl-stand.png" alt="Pemandu" />
+            <p id="pos1-tip"></p>
+          </div>
+          <div class="panel-actions">
+            <button class="game-btn btn-secondary" data-nav="map-materi">🗺️ Kembali ke Peta</button>
+            <button class="game-btn btn-primary btn-pulse" id="btn-done-pos1">Selesai & Lanjut ➡</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 6. POS 2: JENIS-JENIS WARISAN BUDAYA ============ -->
+      <section id="screen-pos2" class="screen">
+        <div class="scene-bg" style="background-image:url('assets/images/bg/pos2.jpg')"></div>
+        <div class="scene-content pos-layout">
+          <div class="pos-header-ribbon">
+            <span class="pos-badge">POS 2</span>
+            <h1>Jenis-Jenis Warisan Budaya</h1>
+          </div>
+          <p class="center-lead">Warisan budaya di Indonesia terbagi menjadi <b>dua jenis</b>, yaitu:</p>
+          <div id="pos2-grid" class="compare-grid"></div>
+          <div class="guide-bubble-bar">
+            <img src="assets/images/char/girl-point.png" alt="Pemandu" />
+            <p id="pos2-tip"></p>
+          </div>
+          <div class="panel-actions">
+            <button class="game-btn btn-secondary" data-nav="map-materi">🗺️ Kembali ke Peta</button>
+            <button class="game-btn btn-primary btn-pulse" id="btn-done-pos2">Selesai & Lanjut ➡</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 7. POS 3: CONTOH WARISAN BUDAYA INDONESIA ============ -->
+      <section id="screen-pos3" class="screen">
+        <div class="scene-bg" id="pos3-bg" style="background-image:url('assets/images/bg/pos3-benda.jpg')"></div>
+        <div class="scene-content pos-layout">
+          <div class="pos-header-ribbon">
+            <span class="pos-badge">POS 3</span>
+            <h1 id="pos3-title">Contoh Warisan Budaya Benda di Indonesia</h1>
+          </div>
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" id="tab-benda" role="tab" aria-selected="true">🏛️ Budaya Benda (6)</button>
+            <button class="tab-btn" id="tab-takbenda" role="tab" aria-selected="false">🎭 Budaya Tak Benda (6)</button>
+          </div>
+          <div id="pos3-gallery" class="heritage-grid"></div>
+          <div class="guide-bubble-bar">
+            <img src="assets/images/char/girl-stand.png" alt="Pemandu" />
+            <p id="pos3-tip"></p>
+          </div>
+          <div class="panel-actions">
+            <button class="game-btn btn-secondary" id="btn-pos3-back">🗺️ Kembali ke Peta</button>
+            <button class="game-btn btn-primary btn-pulse" id="btn-pos3-next">Lihat Budaya Tak Benda ➡</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 8. POS 4: CARA MELESTARIKAN WARISAN BUDAYA ============ -->
+      <section id="screen-pos4" class="screen">
+        <div class="scene-bg" style="background-image:url('assets/images/bg/pos4.jpg')"></div>
+        <div class="scene-content pos-layout">
+          <div class="pos-header-ribbon">
+            <span class="pos-badge">POS 4</span>
+            <h1>Cara Melestarikan Warisan Budaya</h1>
+          </div>
+          <p class="center-lead">Klik setiap kartu untuk berjanji ikut melestarikan budaya Indonesia! ✋</p>
+          <div id="pos4-grid" class="lestari-grid"></div>
+          <div class="guide-bubble-bar">
+            <img src="assets/images/char/girl-cheer.png" alt="Pemandu" />
+            <p id="pos4-tip"></p>
+          </div>
+          <div class="panel-actions">
+            <button class="game-btn btn-secondary" data-nav="map-materi">🗺️ Kembali ke Peta</button>
+            <button class="game-btn btn-primary btn-pulse" id="btn-done-pos4">Kembali & Tantangan Kuis ➡</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 9. TRANSISI MENUJU PETA KUIS ============ -->
+      <section id="screen-transisi-kuis" class="screen screen-transisi-kuis">
+        <div class="transisi-topbar">
+          <button class="game-btn game-btn-sm btn-secondary" data-nav="map-materi">⬅ Peta Materi</button>
+          <span class="transisi-info-pill">🏆 Siap Mulai Tantangan Kuis! Klik tombol <b>MULAI KUIS</b> di peta!</span>
+        </div>
+        <div class="transisi-stage">
+          <img class="transisi-art" src="assets/images/bg/transisi-kuis.jpg" alt="Peta Kuis — Ayo mulai kuisnya! (Garuda & Soal 1-5)" />
+          <button class="transisi-hotspot" id="btn-enter-kuis-map" type="button" aria-label="Mulai Kuis">
+            <span class="sr-only">MULAI KUIS</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ 10. PETA KUIS ============ -->
+      <section id="screen-map-kuis" class="screen screen-map">
+        <div class="map-viewport" id="map-kuis-viewport">
+          <div class="map-world" id="map-kuis-world">
+            <img class="map-bg-img" src="assets/images/bg/map-kuis.jpg" alt="Peta Kuis Warisan Budaya Indonesia" />
+
+            <!-- Lapisan Animasi Lingkungan Peta Kuis -->
+            <div class="map-ambient" aria-hidden="true">
+              <div class="m-cloud m-cloud-1"></div>
+              <div class="m-cloud m-cloud-2"></div>
+              <svg class="m-bird m-bird-1" viewBox="0 0 60 28"><path d="M2 18 Q16 2 30 16 Q44 2 58 18" fill="none" stroke="#1e3a5f" stroke-width="3.2" stroke-linecap="round"/></svg>
+              <svg class="m-bird m-bird-2" viewBox="0 0 60 28"><path d="M2 18 Q16 2 30 16 Q44 2 58 18" fill="none" stroke="#1e3a5f" stroke-width="2.8" stroke-linecap="round"/></svg>
+              <span class="m-wave m-wave-1"></span>
+              <span class="m-wave m-wave-2"></span>
+              <span class="m-wave m-wave-3"></span>
+              <span class="m-wave m-wave-4"></span>
+              <span class="m-glint m-glint-1">✦</span>
+              <span class="m-glint m-glint-2">✦</span>
+              <span class="m-glint m-glint-3">✦</span>
+              <span class="m-glint m-glint-4">✦</span>
+              <span class="m-glint m-glint-5">✦</span>
+              <svg class="m-fish m-fish-1" viewBox="0 0 42 22"><path d="M8 11 Q18 2 32 11 Q18 20 8 11 Z" fill="#ff9f43"/><polygon points="2,4 10,11 2,18" fill="#ff6b35"/><circle cx="25" cy="9.5" r="1.8" fill="#1e293b"/></svg>
+              <svg class="m-fish m-fish-2" viewBox="0 0 42 22"><path d="M8 11 Q18 2 32 11 Q18 20 8 11 Z" fill="#ffd93d"/><polygon points="2,4 10,11 2,18" fill="#f59e0b"/><circle cx="25" cy="9.5" r="1.8" fill="#1e293b"/></svg>
+              <svg class="m-fish m-fish-3" viewBox="0 0 42 22"><path d="M8 11 Q18 2 32 11 Q18 20 8 11 Z" fill="#ff7eb6"/><polygon points="2,4 10,11 2,18" fill="#e11d48"/><circle cx="25" cy="9.5" r="1.8" fill="#1e293b"/></svg>
+              <svg class="m-boat m-boat-1" viewBox="0 0 56 44"><path d="M6 28 Q28 38 50 28 L44 38 Q28 42 12 38 Z" fill="#8d4c1c" stroke="#5c2f0c" stroke-width="1.5"/><rect x="26" y="8" width="3" height="22" fill="#5c2f0c"/><polygon points="29,9 46,24 29,24" fill="#fff8e1"/><polygon points="26,12 13,24 26,24" fill="#ffe082"/></svg>
+              <span class="m-butterfly m-bf-1">🦋</span>
+              <span class="m-butterfly m-bf-2">🦋</span>
+              <span class="m-leaf m-leaf-1">🌿</span>
+              <span class="m-leaf m-leaf-2">🌴</span>
+            </div>
+
+            <div class="map-title-badge map-title-kuis">
+              <span>PETA KUIS</span>
+              <small id="kuis-map-hint">Klik Soal 1 untuk mulai tantangan! 🌟</small>
+            </div>
+            <svg class="map-path-svg" id="map-kuis-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+            <div class="map-trail-layer" id="map-kuis-trails"></div>
+            <div class="map-nodes-layer" id="map-kuis-nodes"></div>
+            <div class="map-character" id="map-kuis-char" aria-label="Karakter Petualang">
+              <img src="assets/images/char/girl-boat.png" alt="Petualang di perahu" />
+              <div class="char-shadow"></div>
+            </div>
+          </div>
+        </div>
+        <p class="mobile-map-swipe-hint">👈 Geser peta ke kiri/kanan untuk melihat semua soal 👉</p>
+        <div class="map-bottom-bar">
+          <div id="map-kuis-status" class="map-status-pill">🏆 Skor Sementara: 0 poin</div>
+          <div class="map-bottom-actions">
+            <button class="game-btn game-btn-sm btn-secondary" data-nav="map-materi">🗺️ Peta Materi</button>
+            <button id="btn-goto-hasil-quick" class="game-btn game-btn-sm btn-gold hidden" data-nav="kesimpulan">🎉 Lihat Hasil Akhir</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 11. LIMA HALAMAN SOAL TERPISAH ============ -->
+      <section id="screen-quiz-1" class="screen screen-quiz" data-quiz-num="1"></section>
+      <section id="screen-quiz-2" class="screen screen-quiz" data-quiz-num="2"></section>
+      <section id="screen-quiz-3" class="screen screen-quiz" data-quiz-num="3"></section>
+      <section id="screen-quiz-4" class="screen screen-quiz" data-quiz-num="4"></section>
+      <section id="screen-quiz-5" class="screen screen-quiz" data-quiz-num="5"></section>
+
+      <!-- ============ 12. KESIMPULAN ============ -->
+      <section id="screen-kesimpulan" class="screen">
+        <div class="scene-bg" style="background-image:url('assets/images/bg/kesimpulan.jpg')"></div>
+        <div class="scene-content wood-layout">
+          <img class="guide-char guide-char-left" src="assets/images/char/girl-point.png" alt="Pemandu" />
+          <div class="wood-panel">
+            <div class="wood-panel-header">
+              <h1>Kesimpulan</h1>
+            </div>
+            <p class="panel-lead"><b>Ingat ya, teman-teman!</b></p>
+            <div class="summary-cards">
+              <div class="summary-card summary-benda">
+                <img src="assets/images/materi/kesimpulan-benda.png" alt="Warisan Budaya Benda" />
+                <div>
+                  <h3>Warisan Budaya Benda</h3>
+                  <p>Bisa dilihat dan disentuh (candi, rumah adat, keris, masjid).</p>
+                </div>
+              </div>
+              <div class="summary-card summary-takbenda">
+                <img src="assets/images/materi/kesimpulan-takbenda.png" alt="Warisan Budaya Tak Benda" />
+                <div>
+                  <h3>Warisan Budaya Tak Benda</h3>
+                  <p>Tarian, lagu, tradisi, adat, dan seni pertunjukan.</p>
+                </div>
+              </div>
+              <div class="summary-cta">
+                🌟 Yuk kita jaga dan lestarikan warisan budaya Indonesia!
+              </div>
+            </div>
+            <div class="panel-actions">
+              <button class="game-btn btn-secondary" data-nav="map-kuis">⬅ Peta Kuis</button>
+              <button class="game-btn btn-primary btn-pulse" data-nav="refleksi">Refleksi Dulu ➡</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 13. REFLEKSI SISWA ============ -->
+      <section id="screen-refleksi" class="screen">
+        <div class="scene-bg" style="background-image:url('assets/images/bg/pos4.jpg')"></div>
+        <div class="scene-content pos-layout">
+          <div class="pos-header-ribbon">
+            <span class="pos-badge">REFLEKSI</span>
+            <h1>Bagaimana Perasaanmu?</h1>
+          </div>
+          <div class="pos-card refleksi-card">
+            <div class="refleksi-block">
+              <h3>1. Pilih perasaanmu setelah belajar hari ini:</h3>
+              <div class="mood-picker" id="mood-picker">
+                <button type="button" class="mood-btn" data-mood="Sangat Senang!">
+                  <span class="mood-emoji">🤩</span>
+                  <span>Sangat Senang</span>
+                </button>
+                <button type="button" class="mood-btn" data-mood="Senang & Paham">
+                  <span class="mood-emoji">😊</span>
+                  <span>Senang</span>
+                </button>
+                <button type="button" class="mood-btn" data-mood="Semangat Belajar!">
+                  <span class="mood-emoji">💪</span>
+                  <span>Semangat Belajar</span>
+                </button>
+              </div>
+            </div>
+            <div class="refleksi-block">
+              <label for="refleksi-favorit"><h3>2. Warisan budaya mana yang paling kamu suka?</h3></label>
+              <select id="refleksi-favorit" class="refleksi-input">
+                <option value="">— Pilih warisan budaya favoritmu —</option>
+                <option>Candi Prambanan (Jawa Tengah)</option>
+                <option>Rumah Gadang (Sumatera Barat)</option>
+                <option>Keris (Jawa Tengah)</option>
+                <option>Masjid Baiturrahman (Aceh)</option>
+                <option>Rumah Honai (Papua)</option>
+                <option>Rumah Tongkonan (Sulawesi Selatan)</option>
+                <option>Wayang Kulit (Jawa Tengah)</option>
+                <option>Angklung (Jawa Barat)</option>
+                <option>Reog Ponorogo (Jawa Timur)</option>
+                <option>Mappaci (Sulawesi Selatan)</option>
+                <option>Tari Saman (Aceh)</option>
+                <option>Ondel-Ondel (DKI Jakarta)</option>
+              </select>
+            </div>
+            <div class="refleksi-block">
+              <label for="refleksi-janji"><h3>3. Bagaimana caramu ikut melestarikan budaya Indonesia?</h3></label>
+              <textarea id="refleksi-janji" class="refleksi-input" rows="2" placeholder="Contoh: Aku mau belajar bermain angklung dan menceritakan budaya daerah kepada teman!"></textarea>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button class="game-btn btn-secondary" data-nav="kesimpulan">⬅ Kembali</button>
+            <button class="game-btn btn-gold btn-pulse" id="btn-save-refleksi">Lihat Penghargaan 🏆</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 14. HASIL DAN PENGHARGAAN ============ -->
+      <section id="screen-hasil" class="screen">
+        <div class="scene-bg" style="background-image:url('assets/images/bg/hasil.jpg')"></div>
+        <div class="scene-content hasil-layout">
+          <div class="trophy-col">
+            <img class="trophy-girl" src="assets/images/char/girl-trophy.png" alt="Juara Petualangan Warisan Budaya" />
+          </div>
+          <div class="award-card" id="award-card">
+            <div class="award-stars" id="award-stars">⭐⭐⭐⭐⭐</div>
+            <h1>Selamat, <span id="hasil-nama">Petualang</span>!</h1>
+            <p class="award-badge-title">🏅 Penjaga Warisan Budaya Indonesia 🏅</p>
+            <p class="award-subtitle">
+              Kamu dari <b id="hasil-kelas">Kelas V SD</b> telah menyelesaikan seluruh petualangan!
+            </p>
+            <div class="score-grid">
+              <div class="score-box score-total">
+                <span class="score-num" id="hasil-skor">0</span>
+                <span class="score-lbl">Total Skor</span>
+              </div>
+              <div class="score-box score-benar">
+                <span class="score-num" id="hasil-benar">0</span>
+                <span class="score-lbl">Benar (Percobaan 1)</span>
+              </div>
+              <div class="score-box score-salah">
+                <span class="score-num" id="hasil-salah">0</span>
+                <span class="score-lbl">Salah / Coba Lagi</span>
+              </div>
+            </div>
+            <div id="hasil-pesan" class="hasil-pesan"></div>
+            <div id="hasil-refleksi-summary" class="hasil-refleksi hidden"></div>
+            <div class="panel-actions panel-actions-wrap">
+              <button class="game-btn btn-secondary" id="btn-print-award">🖨️ Cetak Piagam</button>
+              <button class="game-btn btn-teal" id="btn-ulang-kuis">🔄 Ulangi Kuis</button>
+              <button class="game-btn btn-primary btn-pulse" data-nav="penutup">Lanjut ➡</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 15. PENUTUP ============ -->
+      <section id="screen-penutup" class="screen">
+        <div class="scene-bg" style="background-image:url('assets/images/bg/penutup.jpg')"></div>
+        <div class="scene-content wood-layout penutup-layout">
+          <img class="guide-char guide-char-left" src="assets/images/char/girl-wave.png" alt="Sampai Jumpa" />
+          <div class="wood-panel penutup-panel">
+            <div class="wood-panel-header">
+              <h1>Terima Kasih!</h1>
+            </div>
+            <div class="penutup-body">
+              <p class="penutup-big">Yuk, jaga dan lestarikan<br /><span>Budaya Indonesia</span></p>
+              <p class="penutup-sub">Bangga menjadi anak Indonesia. <span class="flag-id" aria-label="Bendera Indonesia"></span></p>
+              <p class="penutup-bye">Sampai jumpa di petualangan berikutnya, <b id="penutup-nama">Petualang</b>! 👋</p>
+            </div>
+            <div class="panel-actions">
+              <button class="game-btn btn-secondary" data-nav="hasil">⬅ Lihat Piagam</button>
+              <button class="game-btn btn-primary btn-lg btn-pulse" id="btn-back-home-end">🏠 Kembali ke Beranda</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- MODAL DETAIL WARISAN BUDAYA (POS 3) -->
+    <div id="modal-detail" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-detail-title">
+      <div class="modal-backdrop" data-close-modal="modal-detail"></div>
+      <div class="modal-card">
+        <button class="modal-close" data-close-modal="modal-detail" aria-label="Tutup">✕</button>
+        <div class="modal-detail-img-wrap">
+          <img id="modal-detail-img" src="" alt="" />
+        </div>
+        <span id="modal-detail-type" class="detail-pill">Budaya Benda</span>
+        <h2 id="modal-detail-title"></h2>
+        <p class="detail-origin">📍 Asal Daerah: <b id="modal-detail-origin"></b></p>
+        <p id="modal-detail-desc" class="detail-desc"></p>
+        <button class="game-btn btn-primary" data-close-modal="modal-detail">Mengerti! 👍</button>
+      </div>
+    </div>
+
+    <!-- MODAL UMPAN BALIK KUIS (BENAR / SALAH) -->
+    <div id="modal-feedback" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card feedback-card" id="feedback-card">
+        <div class="feedback-layout">
+          <img id="feedback-img" class="feedback-girl" src="assets/images/char/girl-cheer.png" alt="Reaksi Pemandu" />
+          <div class="feedback-text">
+            <h2 id="feedback-title">Hebat! Benar!</h2>
+            <p id="feedback-msg">Kamu pintar mengenal warisan budaya Indonesia!</p>
+            <div class="feedback-actions">
+              <button id="feedback-btn" class="game-btn btn-primary btn-lg">Lanjut ➡</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI MULAI ULANG DARI AWAL -->
+    <div id="modal-reset-confirm" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-reset-title">
+      <div class="modal-backdrop" data-close-modal="modal-reset-confirm"></div>
+      <div class="modal-card reset-confirm-card">
+        <div class="reset-icon" aria-hidden="true">🔄</div>
+        <h2 id="modal-reset-title">Mulai Ulang Petualangan?</h2>
+        <p class="detail-desc">
+          Yakin ingin mengulang petualangan dari awal? Nama, kelas, progres pos, dan skor kuis sebelumnya akan dihapus.
+        </p>
+        <div class="panel-actions panel-actions-wrap">
+          <button type="button" class="game-btn btn-green" data-close-modal="modal-reset-confirm">
+            Batal (Simpan Progres)
+          </button>
+          <button type="button" class="game-btn btn-secondary" id="btn-confirm-reset">
+            Ya, Mulai dari Awal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KONFETI PERAYAAN GLOBAL -->
+    <div class="confetti-layer" id="confetti-layer"></div>
+
+    <!-- TOAST NOTIFIKASI RINGAN -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
